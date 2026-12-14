@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_incremental_var",
+  "source_file": "T3_EJ1.sas",
+  "source_blob_sha": "2b676bde0dba1ce08c0bcfa85411bbe7106891bb",
+  "source_commit": "864edb9df382e72b3a5c44db2e134cf8bdc1df50",
+  "notes": "Unmodified T3_EJ1.sas (PROC IML incremental VaR / LVaR, two scenarios, SGPLOT charts); no input data needed; autoexec caps obs at 100."
+}

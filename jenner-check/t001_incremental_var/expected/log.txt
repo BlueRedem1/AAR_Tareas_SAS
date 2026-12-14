@@ -1,0 +1,504 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /**********************************************************************
+5           * Basado en las Notas de Administración Actuarial del Riesgo;
+6           * Del profesor Jose Enrique Perez ;
+7           * Facultad de Ciencias. Universidad Nacional Autónoma de México ;
+8           * Modificado para la tarea 3
+9           * Álvarado Perez, Cuéllar Chávez, García Tapia.
+10          **********************************************************************/
+11
+12         /*
+13         Tarea 3 Ejercicio 1
+14         */
+15
+16         proc iml;
+17
+18         	print "Caso adverso";
+19
+20         	* Current portfolio volatility;
+21         	sigma_p = 0.07;
+22         	* Current portfolio asset;
+23         	W = 30;
+24         	* New premium;
+25         	P = 10;
+26         	* Volatility of corporate bonds and private placement returns;
+27         	sigma = {0.09 0.05};
+28         	* Correlation's corporate bonds and private placement returns with current portfolio;
+29         	corr = {0.7 0.5};
+30         	* Bid prices;
+31         	bid = {95.8 86};
+32         	* Ask prices;
+33         	ask = {96.2 98};
+34
+35         	print "Calculate the Incremental VaR for each of the two investment options at a 95% confidence level.";
+36
+37         	alpha = quantile('NORMAL',0.95);
+38
+39         	print "95% quantile of the standard normal distribution";
+40         	print alpha;
+41
+42         	print "VaR before any new investment (Delta-Normal Model)";
+43         	print "VaR_p = alpha * sigma_p * W";
+44
+45         	VaR_p = alpha * sigma_p * W;
+46
+47         	print VaR_p;
+48
+49
+50         	print "VaR after investment in corporate bonds";
+51
+52         	W1 = J(1,2);
+53         	print W1;
+54
+55         	W1[1,1]=W;
+56         	W1[1,2]=P;
+57
+58
+59         	print "Updated portfolio asset" W1;
+60
+61
+62         	cov1 = corr[1,1]*sigma_p*sigma[1,1];
+63         	print "Covariance" cov1;
+64
+65
+66
+67
+68         	Sigma1 = J(2,2);
+69         	Sigma1[1,1]=sigma_p**2;
+70         	Sigma1[2,2]=sigma[1,1]**2;
+71         	Sigma1[2,1]=cov1;
+72         	Sigma1[1,2]=cov1;
+73
+74
+75         	print "Covariance matrix" Sigma1;
+76
+77
+78         	print "VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5";
+79
+80         	VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5;
+81
+82         	print VaR_p1;
+83
+84
+85
+86         	print "Incremental VaR with investment in corporate bonds";
+87         	print "IVaR1 = VaR_p1- VaR_p";
+88
+89         	IVaR1 = VaR_p1- VaR_p;
+90
+91         	print IVaR1;
+92
+93
+94
+95         	print "VaR after investment in private placement bonds";
+96
+97         	W2 = W1;
+98         	print "Updated portfolio asset" W2;
+99         	cov2 = corr[1,2]*sigma_p*sigma[1,2];
+100        	print "Covariance" cov2;
+101
+102        	Sigma2 = J(2,2);
+103        	Sigma2[1,1]=sigma_p**2;
+104        	Sigma2[2,2]=sigma[1,2]**2;
+105        	Sigma2[2,1]=cov2;
+106        	Sigma2[1,2]=cov2;
+107
+108        	print "Covariance matrix" Sigma2;
+109
+110        	VaR_p2 = alpha * (W2 * Sigma2 * t(W2))**0.5;
+111
+112        	print VaR_p2;
+113
+114        	print "Incremental VaR after investment in private placement bonds";
+115
+116        	IVaR2 = VaR_p2- VaR_p;
+117
+118        	print IVaR2;
+119
+120
+121
+122        	IVaR = J(3,2);
+123
+124        	IVaR[1,1] = 0;
+125        	IVaR[2,1] = 1;
+126        	IVaR[3,1] = 2;
+127        	IVaR[1,2] = VaR_p;
+128        	IVaR[2,2] = VaR_p1;
+129        	IVaR[3,2] = VaR_p2;
+130
+131        	print IVaR;
+132
+133        	create work.IVaR from IVaR;
+134        	append from IVaR;
+135        	close work.IVaR;
+136
+137        	print "Calculate the liquidity-adjusted VaR (LVaR) for each of the two investment options prior to XYZ’s investment in either of them";
+138
+139        	mid = (ask + bid)/2;
+140
+141        	print "Mid prices" mid;
+142
+143        	VaR = alpha*sigma*P;
+144        	print "VaR" VaR;
+145        	LVaR = VaR + ((ask-bid)/mid)/2*P;
+146
+147        	print "Liquidity-adjusted VaR (LVaR) = VaR + ((ask-bid)/mid)/2*P" LVaR;
+148
+149        	LVaRout = J(4,3);
+150
+151
+152        	LVaRout[1,1]=1;
+153        	LVaRout[2,1]=2;
+154        	LVaRout[3,1]=1;
+155        	LVaRout[4,1]=2;
+156
+157        	LVaRout[1,2]=0;
+158        	LVaRout[2,2]=0;
+159        	LVaRout[3,2]=1;
+160        	LVaRout[4,2]=1;
+161
+162        	LVaRout[1,3]=VaR[1,1];
+163        	LVaRout[2,3]=VaR[1,2];
+164        	LVaRout[3,3]=LVaR[1,1];
+165        	LVaRout[4,3]=LVaR[1,2];
+166
+167
+168        	print LVaRout;
+169
+170        	create work.LVaRout from LVaRout;
+171        	append from LVaRout;
+172        	close work.LVaRout;
+173
+174        run;
+NOTE: Module MAIN is undefined in IML; cannot be RUN.
+
+NOTE: PROCEDURE IML used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175
+176        data work.IVaR2(rename=(col2=VaR) drop=col1);
+177        	length Investment $50.;
+178        	format col2 dollar32.2;
+179        	set work.IVaR;
+180        	if col1=1 then Investment = "VaR with new investment in corporate Bonds";
+181        	if col1=2 then Investment = "VaR with new investment in private placement bonds";
+182        	if col1=0 then call symputx('VaR',put(col2,comma32.2));
+183        run;
+
+NOTE: There were 3 observations read from the data set WORK.IVAR.
+NOTE: The data set WORK.IVAR2 has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+184
+185        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+186
+187        title "Incremental VaR";
+188        proc sgplot data=WORK.IVAR2;
+189        	vbar Investment / response=VaR fillattrs=(color=yellow);
+190        	yaxis grid label="VaR";
+191        	refline &VaR. / axis=y lineattrs=(thickness=5 color=green) label = "VaR before any new investment (&VaR.)"
+192        		labelattrs=(color=green);
+193        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.14 seconds
+      
+
+194
+195        data work.LVaRout2(rename=(col3=Amount) drop=col1 col2);
+196        	length Investment $50. RiskMetric $50.;
+197        	format col3 dollar32.2;
+198        	set work.LVaRout;
+199        	if col1=1 then Investment = "Corporate Bonds";
+200        	if col1=2 then Investment = "Private placement bonds";
+201        	if col2=0 then RiskMetric = "VaR";
+202        	if col2=1 then RiskMetric = "LVaR";
+203        run;
+
+NOTE: There were 4 observations read from the data set WORK.LVAROUT.
+NOTE: The data set WORK.LVAROUT2 has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+204
+205
+206        proc sgplot data=WORK.LVAROUT2;
+207        	title height=14pt "Risk metrics for the two investments";
+208        	vbar Investment / response=Amount group=RiskMetric groupdisplay=cluster
+209        		datalabel;
+210        	yaxis grid label="Amount";
+211        	keylegend / location=inside;
+212        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+213
+214        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+215        title;
+216
+217        /**********************************************************************
+218
+219        Caso cisne negro
+220
+221        */
+222        proc iml;
+223
+224        	print "Caso Cisne negro";
+225
+226        	* Current portfolio volatility;
+227        	sigma_p = 0.07;
+228        	* Current portfolio asset;
+229        	W = 30;
+230        	* New premium;
+231        	P = 10;
+232        	* Volatility of corporate bonds and private placement returns;
+233        	sigma = {0.09 0.05};
+234        	* Correlation's corporate bonds and private placement returns with current portfolio;
+235        	corr = {-0.1 -0.5};
+236        	* Bid prices;
+237        	bid = {95.8 86};
+238        	* Ask prices;
+239        	ask = {96.2 98};
+240
+241        	print "Calculate the Incremental VaR for each of the two investment options at a 95% confidence level.";
+242
+243        	alpha = quantile('NORMAL',0.95);
+244
+245        	print "95% quantile of the standard normal distribution";
+246        	print alpha;
+247
+248        	print "VaR before any new investment (Delta-Normal Model)";
+249        	print "VaR_p = alpha * sigma_p * W";
+250
+251        	VaR_p = alpha * sigma_p * W;
+252
+253        	print VaR_p;
+254
+255
+256        	print "VaR after investment in corporate bonds";
+257
+258        	W1 = J(1,2);
+259        	print W1;
+260
+261        	W1[1,1]=W;
+262        	W1[1,2]=P;
+263
+264
+265        	print "Updated portfolio asset" W1;
+266
+267
+268        	cov1 = corr[1,1]*sigma_p*sigma[1,1];
+269        	print "Covariance" cov1;
+270
+271
+272
+273
+274        	Sigma1 = J(2,2);
+275        	Sigma1[1,1]=sigma_p**2;
+276        	Sigma1[2,2]=sigma[1,1]**2;
+277        	Sigma1[2,1]=cov1;
+278        	Sigma1[1,2]=cov1;
+279
+280
+281        	print "Covariance matrix" Sigma1;
+282
+283
+284        	print "VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5";
+285
+286        	VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5;
+287
+288        	print VaR_p1;
+289
+290
+291
+292        	print "Incremental VaR with investment in corporate bonds";
+293        	print "IVaR1 = VaR_p1- VaR_p";
+294
+295        	IVaR1 = VaR_p1- VaR_p;
+296
+297        	print IVaR1;
+298
+299
+300
+301        	print "VaR after investment in private placement bonds";
+302
+303        	W2 = W1;
+304        	print "Updated portfolio asset" W2;
+305        	cov2 = corr[1,2]*sigma_p*sigma[1,2];
+306        	print "Covariance" cov2;
+307
+308        	Sigma2 = J(2,2);
+309        	Sigma2[1,1]=sigma_p**2;
+310        	Sigma2[2,2]=sigma[1,2]**2;
+311        	Sigma2[2,1]=cov2;
+312        	Sigma2[1,2]=cov2;
+313
+314        	print "Covariance matrix" Sigma2;
+315
+316        	VaR_p2 = alpha * (W2 * Sigma2 * t(W2))**0.5;
+317
+318        	print VaR_p2;
+319
+320        	print "Incremental VaR after investment in private placement bonds";
+321
+322        	IVaR2 = VaR_p2- VaR_p;
+323
+324        	print IVaR2;
+325
+326
+327
+328        	IVaR = J(3,2);
+329
+330        	IVaR[1,1] = 0;
+331        	IVaR[2,1] = 1;
+332        	IVaR[3,1] = 2;
+333        	IVaR[1,2] = VaR_p;
+334        	IVaR[2,2] = VaR_p1;
+335        	IVaR[3,2] = VaR_p2;
+336
+337        	print IVaR;
+338
+339        	create work.IVaR from IVaR;
+340        	append from IVaR;
+341        	close work.IVaR;
+342
+343        	print "Calculate the liquidity-adjusted VaR (LVaR) for each of the two investment options prior to XYZ’s investment in either of them";
+344
+345        	mid = (ask + bid)/2;
+346
+347        	print "Mid prices" mid;
+348
+349        	VaR = alpha*sigma*P;
+350        	print "VaR" VaR;
+351        	LVaR = VaR + ((ask-bid)/mid)/2*P;
+352
+353        	print "Liquidity-adjusted VaR (LVaR) = VaR + ((ask-bid)/mid)/2*P" LVaR;
+354
+355        	LVaRout = J(4,3);
+356
+357
+358        	LVaRout[1,1]=1;
+359        	LVaRout[2,1]=2;
+360        	LVaRout[3,1]=1;
+361        	LVaRout[4,1]=2;
+362
+363        	LVaRout[1,2]=0;
+364        	LVaRout[2,2]=0;
+365        	LVaRout[3,2]=1;
+366        	LVaRout[4,2]=1;
+367
+368        	LVaRout[1,3]=VaR[1,1];
+369        	LVaRout[2,3]=VaR[1,2];
+370        	LVaRout[3,3]=LVaR[1,1];
+371        	LVaRout[4,3]=LVaR[1,2];
+372
+373
+374        	print LVaRout;
+375
+376        	create work.LVaRout from LVaRout;
+377        	append from LVaRout;
+378        	close work.LVaRout;
+379
+380        run;
+NOTE: Module MAIN is undefined in IML; cannot be RUN.
+
+NOTE: PROCEDURE IML used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+381
+382        data work.IVaR2(rename=(col2=VaR) drop=col1);
+383        	length Investment $50.;
+384        	format col2 dollar32.2;
+385        	set work.IVaR;
+386        	if col1=1 then Investment = "VaR with new investment in corporate Bonds";
+387        	if col1=2 then Investment = "VaR with new investment in private placement bonds";
+388        	if col1=0 then call symputx('VaR',put(col2,comma32.2));
+389        run;
+
+NOTE: There were 3 observations read from the data set WORK.IVAR.
+NOTE: The data set WORK.IVAR2 has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+390
+391        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+392
+393        title "Incremental VaR";
+394        proc sgplot data=WORK.IVAR2;
+395        	vbar Investment / response=VaR fillattrs=(color=yellow);
+396        	yaxis grid label="VaR";
+397        	refline &VaR. / axis=y lineattrs=(thickness=5 color=green) label = "VaR before any new investment (&VaR.)"
+398        		labelattrs=(color=green);
+399        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+400
+401        data work.LVaRout2(rename=(col3=Amount) drop=col1 col2);
+402        	length Investment $50. RiskMetric $50.;
+403        	format col3 dollar32.2;
+404        	set work.LVaRout;
+405        	if col1=1 then Investment = "Corporate Bonds";
+406        	if col1=2 then Investment = "Private placement bonds";
+407        	if col2=0 then RiskMetric = "VaR";
+408        	if col2=1 then RiskMetric = "LVaR";
+409        run;
+
+NOTE: There were 4 observations read from the data set WORK.LVAROUT.
+NOTE: The data set WORK.LVAROUT2 has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+410
+411
+412        proc sgplot data=WORK.LVAROUT2;
+413        	title height=14pt "Risk metrics for the two investments";
+414        	vbar Investment / response=Amount group=RiskMetric groupdisplay=cluster
+415        		datalabel;
+416        	yaxis grid label="Amount";
+417        	keylegend / location=inside;
+418        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+419
+420        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+421        title;
