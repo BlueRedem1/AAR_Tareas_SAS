@@ -1,0 +1,174 @@
+                                                   The Jenner System               19:34 Monday, December 14, 2026     1
+
+Caso adverso
+
+Calculate the Incremental VaR for each of the two investment options at a 95% confidence level.
+
+95% quantile of the standard normal distribution
+
+   alpha
+ 1.6448536
+
+VaR before any new investment (Delta-Normal Model)
+
+VaR_p = alpha * sigma_p * W
+
+   VaR_p
+ 3.4541926
+
+VaR after investment in corporate bonds
+
+             W1
+         1         1
+
+                                     W1
+Updated portfolio asset         30        10
+
+               cov1
+Covariance    0.00441
+
+                          Sigma1
+Covariance matrix     0.0049   0.00441
+                     0.00441    0.0081
+
+VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5
+
+  VaR_p1
+ 4.6132207
+
+Incremental VaR with investment in corporate bonds
+
+IVaR1 = VaR_p1- VaR_p
+
+   IVaR1
+  1.159028
+
+VaR after investment in private placement bonds
+
+                                     W2
+Updated portfolio asset         30        10
+
+               cov2
+Covariance    0.00175
+
+                          Sigma2
+Covariance matrix     0.0049   0.00175
+                     0.00175    0.0025
+
+  VaR_p2
+ 3.9304775
+
+Incremental VaR after investment in private placement bonds
+
+   IVaR2
+ 0.4762849
+
+            IVaR
+         0 3.4541926
+         1 4.6132207
+         2 3.9304775
+
+Calculate the liquidity-adjusted VaR (LVaR) for each of the two investment options prior to XYZ’s investment in either of them
+
+                       mid
+Mid prices         96        92
+
+             VaR
+VaR  1.4803683 0.8224268
+
+                                                                  LVaR
+Liquidity-adjusted VaR (LVaR) = VaR + ((ask-bid)/mid)/2*P  1.5012016 1.4746007
+
+                LVaRout
+         1         0 1.4803683
+         2         0 0.8224268
+         1         1 1.5012016
+         2         1 1.4746007
+
+                                                                                   19:34 Monday, December 14, 2026     2
+
+Caso Cisne negro
+
+Calculate the Incremental VaR for each of the two investment options at a 95% confidence level.
+
+95% quantile of the standard normal distribution
+
+   alpha
+ 1.6448536
+
+VaR before any new investment (Delta-Normal Model)
+
+VaR_p = alpha * sigma_p * W
+
+   VaR_p
+ 3.4541926
+
+VaR after investment in corporate bonds
+
+             W1
+         1         1
+
+                                     W1
+Updated portfolio asset         30        10
+
+               cov1
+Covariance   -0.00063
+
+                          Sigma1
+Covariance matrix     0.0049  -0.00063
+                    -0.00063    0.0081
+
+VaR_p1 = alpha * (W1 * Sigma1 * t(W1))**0.5
+
+  VaR_p1
+ 3.6194256
+
+Incremental VaR with investment in corporate bonds
+
+IVaR1 = VaR_p1- VaR_p
+
+   IVaR1
+ 0.1652329
+
+VaR after investment in private placement bonds
+
+                                     W2
+Updated portfolio asset         30        10
+
+               cov2
+Covariance   -0.00175
+
+                          Sigma2
+Covariance matrix     0.0049  -0.00175
+                    -0.00175    0.0025
+
+  VaR_p2
+ 3.1252219
+
+Incremental VaR after investment in private placement bonds
+
+   IVaR2
+ -0.328971
+
+            IVaR
+         0 3.4541926
+         1 3.6194256
+         2 3.1252219
+
+Calculate the liquidity-adjusted VaR (LVaR) for each of the two investment options prior to XYZ’s investment in either of them
+
+                       mid
+Mid prices         96        92
+
+             VaR
+VaR  1.4803683 0.8224268
+
+                                                                  LVaR
+Liquidity-adjusted VaR (LVaR) = VaR + ((ask-bid)/mid)/2*P  1.5012016 1.4746007
+
+                LVaRout
+         1         0 1.4803683
+         2         0 0.8224268
+         1         1 1.5012016
+         2         1 1.4746007
+
